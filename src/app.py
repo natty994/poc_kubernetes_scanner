@@ -24,10 +24,13 @@ def run_scan():
     load_kubernetes_config()
     core = client.CoreV1Api()
     rbac = client.RbacAuthorizationV1Api()
+
     pods = core.list_pod_for_all_namespaces(watch=False).items
     bindings = rbac.list_cluster_role_binding(watch=False).items
     logging.info("Retrieved %d pods and %d cluster role bindings", len(pods), len(bindings))
+
     state = ClusterState(pods=pods, cluster_role_bindings=bindings)
+
     findings = []
     for scanner in SCANNERS:
         logging.info("Running scanner: %s", scanner.__class__.__name__)
@@ -36,6 +39,8 @@ def run_scan():
     return findings
 
 
+# TODO Need to make sure that this is exported or sent somewhere for further processing
+# What is the best medium?
 if __name__ == "__main__":
     try:
         print(json.dumps(run_scan(), indent=2))
