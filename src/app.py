@@ -20,7 +20,7 @@ def load_kubernetes_config() -> None:
         config.load_kube_config()
 
 
-def run_scan():
+def scan():
     load_kubernetes_config()
     apps = client.AppsV1Api()
     rbac = client.RbacAuthorizationV1Api()
@@ -45,7 +45,7 @@ def run_scan():
 # What is the best medium?
 if __name__ == "__main__":
     try:
-        print(json.dumps(run_scan(), indent=2))
+        print(json.dumps(scan(), indent=2))
     except Exception as exc:
         print(json.dumps({"status": "error", "message": str(exc)}))
         raise
