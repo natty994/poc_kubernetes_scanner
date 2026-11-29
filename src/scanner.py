@@ -41,3 +41,28 @@ class SecretScanner(Scanner):
                             }
                         )
         return self.findings
+
+
+# Identify deployments missing required tags to enforce ownership
+class TagScanner(Scanner):
+    def __init__(self):
+        self.name = "TagScanner"
+        self.findings = []
+        self.REQUIRED_TAGS = ["team"]
+
+    def scan(self, state: ClusterState) -> list[dict]:
+        for deployment in state.deployments:
+            labels = deployment.metadata.labels
+
+            for req in self.REQUIRED_TAGS:
+                if req not in labels:
+                    self.findings.append(
+                        {
+                            "scanner": self.name,
+                            "deployment": deployment.metadata.name,
+                            "namespace": deployment.metadata.namespace,
+                            "value": req,
+                            "issue": "Missing required tag",
+                        }
+                    )
+        return self.findings

@@ -3,12 +3,12 @@ import logging
 
 from kubernetes import client, config
 
-from src.scanner import Scanner, SecretScanner
+from src.scanner import Scanner, SecretScanner, TagScanner
 from src.state import ClusterState
 
 logging.basicConfig(level=logging.INFO)
 
-SCANNERS: tuple[Scanner, ...] = (SecretScanner(),)
+SCANNERS: tuple[Scanner, ...] = (SecretScanner(), TagScanner())
 
 
 def load_kubernetes_config() -> None:
