@@ -7,8 +7,11 @@ A foundation for running a read-only Kubernetes misconfiguration scanner as an C
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```powershell
-uv python install
-uv pip install -e .
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install -U pip uv
+python -m uv pip install -e .
 ```
 
 ## Local checks

@@ -1,22 +1,11 @@
 import json
-from collections.abc import Iterable
-from dataclasses import dataclass
-from typing import Protocol
 
 from kubernetes import client, config
 
+from src.scanner import Scanner
+from src.state import ClusterState
 
-@dataclass(frozen=True)
-class ClusterState:
-    pods: Iterable[object]
-    cluster_role_bindings: Iterable[object]
-
-
-class Scanner(Protocol):
-    name: str
-
-    def scan(self, state: ClusterState):
-        """Scan cluster state and return findings."""
+SCANNERS: tuple[Scanner, ...] = ()
 
 
 def load_kubernetes_config() -> None:
@@ -24,9 +13,6 @@ def load_kubernetes_config() -> None:
         config.load_incluster_config()
     except config.ConfigException:
         config.load_kube_config()
-
-
-SCANNERS: tuple[Scanner, ...] = ()
 
 
 def run_scan():
