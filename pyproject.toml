@@ -1,5 +1,5 @@
 [project]
-name = "poc-kubernetes-scanner"
+name = "kubernetes-scanner"
 version = "0.1.0"
 description = "A simple Kubernetes misconfiguration scanner"
 requires-python = ">=3.14"
