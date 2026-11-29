@@ -1,17 +1,22 @@
 import json
+import logging
 
 from kubernetes import client, config
 
 from src.scanner import Scanner
 from src.state import ClusterState
 
+logging.basicConfig(level=logging.INFO)
+
 SCANNERS: tuple[Scanner, ...] = ()
 
 
 def load_kubernetes_config() -> None:
     try:
+        logging.info("Loading in-cluster Kubernetes configuration")
         config.load_incluster_config()
     except config.ConfigException:
+        logging.info("Falling back to local kubeconfig")
         config.load_kube_config()
 
 
@@ -21,13 +26,14 @@ def run_scan():
     rbac = client.RbacAuthorizationV1Api()
     pods = core.list_pod_for_all_namespaces(watch=False).items
     bindings = rbac.list_cluster_role_binding(watch=False).items
-
+    logging.info("Retrieved %d pods and %d cluster role bindings", len(pods), len(bindings))
     state = ClusterState(pods=pods, cluster_role_bindings=bindings)
     findings = []
     for scanner in SCANNERS:
+        logging.info("Running scanner: %s", scanner.__class__.__name__)
         findings.extend(scanner.scan(state))
 
-    return
+    return findings
 
 
 if __name__ == "__main__":

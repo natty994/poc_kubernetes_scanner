@@ -24,3 +24,10 @@ uv run ruff check .
 ## Add a scanner
 
 Implement a class with `name` and `scan(state)`, then register it in `SCANNERS`.
+
+## Docker
+
+```powershell
+docker build -t poc-kubernetes-scanner:latest .
+docker run --rm poc-kubernetes-scanner:latest
+```
