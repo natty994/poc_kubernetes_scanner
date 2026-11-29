@@ -4,5 +4,5 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ClusterState:
-    pods: Iterable[object]
+    deployments: Iterable[object]
     cluster_role_bindings: Iterable[object]

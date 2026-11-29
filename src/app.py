@@ -22,14 +22,16 @@ def load_kubernetes_config() -> None:
 
 def run_scan():
     load_kubernetes_config()
-    core = client.CoreV1Api()
+    apps = client.AppsV1Api()
     rbac = client.RbacAuthorizationV1Api()
 
-    pods = core.list_pod_for_all_namespaces(watch=False).items
+    deployments = apps.list_deployment_for_all_namespaces(watch=False).items
     bindings = rbac.list_cluster_role_binding(watch=False).items
-    logging.info("Retrieved %d pods and %d cluster role bindings", len(pods), len(bindings))
+    logging.info(
+        "Retrieved %d deployments and %d cluster role bindings", len(deployments), len(bindings)
+    )
 
-    state = ClusterState(pods=pods, cluster_role_bindings=bindings)
+    state = ClusterState(deployments=deployments, cluster_role_bindings=bindings)
 
     findings = []
     for scanner in SCANNERS:
