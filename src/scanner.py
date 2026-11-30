@@ -36,33 +36,53 @@ class SecretScanner(Scanner):
                                 "deployment": deployment.metadata.name,
                                 "namespace": deployment.metadata.namespace,
                                 "container": container.name,
-                                "value": env_var,
-                                "issue": "Sensitive env var set with inline value",
+                                "variable": env_var,
+                                "issue": "Sensitive environment variable found",
                             }
                         )
         return self.findings
 
 
 # Identify deployments missing required tags to enforce ownership
-class TagScanner(Scanner):
+class ResourceOwnershipScanner(Scanner):
     def __init__(self):
-        self.name = "TagScanner"
+        self.name = "ResourceOwnershipScanner"
         self.findings = []
         self.REQUIRED_TAGS = ["team"]
 
     def scan(self, state: ClusterState) -> list[dict]:
         for deployment in state.deployments:
-            labels = deployment.metadata.labels
-
             for req in self.REQUIRED_TAGS:
-                if req not in labels:
+                if req not in deployment.metadata.labels:
                     self.findings.append(
                         {
                             "scanner": self.name,
                             "deployment": deployment.metadata.name,
                             "namespace": deployment.metadata.namespace,
-                            "value": req,
-                            "issue": "Missing required tag",
+                            "label": req,
+                            "issue": "Missing required owner for resource",
+                        }
+                    )
+        return self.findings
+
+
+# Ensure container security context is checked for privilege escalation to guard security
+class PrivilegedEscalationScanner(Scanner):
+    def __init__(self):
+        self.name = "PrivilegedEscalationScanner"
+        self.findings = []
+
+    def scan(self, state: ClusterState) -> list[dict]:
+        for deployment in state.deployments:
+            for container in deployment.spec.template.spec.containers:
+                if container.security_context.allow_privilege_escalation is not False:
+                    self.findings.append(
+                        {
+                            "scanner": self.name,
+                            "deployment": deployment.metadata.name,
+                            "namespace": deployment.metadata.namespace,
+                            "container": container.name,
+                            "issue": "Container is running with privileged access",
                         }
                     )
         return self.findings
