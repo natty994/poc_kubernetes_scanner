@@ -2,9 +2,6 @@
 
 ## Mini Project Briefing
 
-### Context
-We want to explore a Kubernetes scanner that detects misconfigurations and common security risks in clusters. Your goal is to define and prototype a minimal version of this scanner — pick your own scope, architecture, and features.
-
 ### Challenge
 Design and start building a Kubernetes security scanning agent or tool. It should be easy to deploy and provide actionable output. You're fully in control of the approach.
 
