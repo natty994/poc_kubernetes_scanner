@@ -53,7 +53,8 @@ class ResourceOwnershipScanner(Scanner):
     def scan(self, state: ClusterState) -> list[dict]:
         for deployment in state.deployments:
             for req in self.REQUIRED_TAGS:
-                if req not in deployment.metadata.labels:
+                labels = deployment.metadata.labels or {}
+                if req not in labels:
                     self.findings.append(
                         {
                             "scanner": self.name,

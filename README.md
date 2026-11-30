@@ -7,11 +7,7 @@ A foundation for running a read-only Kubernetes misconfiguration scanner as an C
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-python -m pip install -U pip uv
-python -m uv pip install -e .
+python -m uv run python src/app.py
 ```
 
 ## Local checks
@@ -29,7 +25,8 @@ Implement a class with `name` and `scan(state)`, then register it in `SCANNERS`.
 
 ```powershell
 docker build -t kubernetes-scanner:latest .
-docker run --rm kubernetes-scanner:latest
+minikube image build -t kubernetes-scanner:latest .
+# docker run --rm kubernetes-scanner:latest
 ```
 
 ## Deploy the misconfigured app
@@ -48,9 +45,8 @@ kubectl delete -f k8s\misconfigured-app.yaml
 Apply the manifest, which creates the `compliance-cluster` namespace and `kubernetes-scanner` Deployment:
 
 ```powershell
-minikube image build -t kubernetes-scanner:latest .
 kubectl apply -f k8s\kubernetes-scanner.yaml
-
+kubectl create job --from=cronjob/kubernetes-scanner-cronjob -n compliance-cluster kubernetes-scanner-manual
 # Delete
 kubectl delete -f k8s\kubernetes-scanner.yaml
 ```

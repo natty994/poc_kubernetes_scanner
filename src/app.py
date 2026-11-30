@@ -13,6 +13,7 @@ from src.scanner import (
 from src.state import ClusterState
 
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 SCANNERS: tuple[Scanner, ...] = (
     SecretScanner(),
@@ -23,14 +24,17 @@ SCANNERS: tuple[Scanner, ...] = (
 
 def load_kubernetes_config() -> None:
     try:
-        logging.info("Loading in-cluster Kubernetes configuration")
+        logger.info("Loading in-cluster Kubernetes configuration")
         config.load_incluster_config()
     except config.ConfigException:
-        logging.info("Falling back to local kubeconfig")
+        logger.info("Falling back to local kubeconfig")
         config.load_kube_config()
 
 
 def scan():
+
+    findings = []
+
     load_kubernetes_config()
 
     apps = client.AppsV1Api()
@@ -41,18 +45,18 @@ def scan():
     ).items
     bindings = rbac.list_cluster_role_binding(watch=False).items
 
-    logging.info(
-        "Retrieved %d deployments and %d cluster role bindings", len(deployments), len(bindings)
+    logger.info(
+        "Retrieved %d deployments and %d cluster role bindings",
+        len(deployments),
+        len(bindings),
     )
 
     state = ClusterState(deployments=deployments, cluster_role_bindings=bindings)
 
-    findings = []
-
     for scanner in SCANNERS:
         findings.extend(scanner.scan(state))
 
-    logging.info("Scan completed with %d findings", len(findings))
+    logger.info("Scan completed with %d findings", len(findings))
 
     return findings
 
