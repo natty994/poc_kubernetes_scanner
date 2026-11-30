@@ -31,3 +31,25 @@ Implement a class with `name` and `scan(state)`, then register it in `SCANNERS`.
 docker build -t poc-kubernetes-scanner:latest .
 docker run --rm poc-kubernetes-scanner:latest
 ```
+
+## Deploy the misconfigured app
+
+Apply the manifest, which creates the `app-cluster` namespace and `misconfigured-app` Deployment:
+
+```powershell
+kubectl apply -f k8s\misconfigured-app.yaml
+
+# Delete
+kubectl delete -f k8s\misconfigured-app.yaml
+```
+
+## Deploy the scanner
+
+Apply the manifest, which creates the `compliance-cluster` namespace and `kubernetes-scanner` Deployment:
+
+```powershell
+kubectl apply -f k8s\kubernetes-scanner.yaml
+
+# Delete
+kubectl delete -f k8s\kubernetes-scanner.yaml
+```
