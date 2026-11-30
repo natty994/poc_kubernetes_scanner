@@ -83,7 +83,7 @@ class PrivilegedEscalationScanner(Scanner):
                             "deployment": deployment.metadata.name,
                             "namespace": deployment.metadata.namespace,
                             "container": container.name,
-                            "issue": "Container is running with privileged access",
+                            "issue": "Container allows privilege escalation",
                         }
                     )
         return self.findings
