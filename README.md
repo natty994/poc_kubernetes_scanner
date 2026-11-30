@@ -28,8 +28,8 @@ Implement a class with `name` and `scan(state)`, then register it in `SCANNERS`.
 ## Docker
 
 ```powershell
-docker build -t poc-kubernetes-scanner:latest .
-docker run --rm poc-kubernetes-scanner:latest
+docker build -t kubernetes-scanner:latest .
+docker run --rm kubernetes-scanner:latest
 ```
 
 ## Deploy the misconfigured app
@@ -48,6 +48,7 @@ kubectl delete -f k8s\misconfigured-app.yaml
 Apply the manifest, which creates the `compliance-cluster` namespace and `kubernetes-scanner` Deployment:
 
 ```powershell
+minikube image build -t kubernetes-scanner:latest .
 kubectl apply -f k8s\kubernetes-scanner.yaml
 
 # Delete

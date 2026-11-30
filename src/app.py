@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 
 from kubernetes import client, config
 
@@ -34,7 +35,10 @@ def scan():
 
     apps = client.AppsV1Api()
     rbac = client.RbacAuthorizationV1Api()
-    deployments = apps.list_deployment_for_all_namespaces(watch=False).items
+    deployments = apps.list_namespaced_deployment(
+        namespace=os.getenv("TARGET_NAMESPACE", "app-cluster"),
+        watch=False,
+    ).items
     bindings = rbac.list_cluster_role_binding(watch=False).items
 
     logging.info(

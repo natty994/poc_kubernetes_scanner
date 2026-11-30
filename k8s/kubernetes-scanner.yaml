@@ -51,7 +51,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: kubernetes-scanner
-              image: poc-kubernetes-scanner:latest
+              image: kubernetes-scanner:latest
               imagePullPolicy: IfNotPresent
               securityContext:
                 allowPrivilegeEscalation: false
@@ -63,3 +63,6 @@ spec:
                 limits:
                   cpu: 250m
                   memory: 256Mi
+              env:
+                - name: TARGET_NAMESPACE
+                  value: app-cluster
