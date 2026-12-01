@@ -5,10 +5,10 @@ import os
 from kubernetes import client, config
 
 from src.scanner import (
+    EnvironmentSecretScanner,
     PrivilegedEscalationScanner,
     ResourceOwnershipScanner,
     Scanner,
-    SecretScanner,
 )
 from src.state import ClusterState
 
@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 SCANNERS: tuple[Scanner, ...] = (
-    SecretScanner(),
+    EnvironmentSecretScanner(),
     ResourceOwnershipScanner(),
     PrivilegedEscalationScanner(),
 )
@@ -40,7 +40,7 @@ def scan():
     apps = client.AppsV1Api()
     rbac = client.RbacAuthorizationV1Api()
     deployments = apps.list_namespaced_deployment(
-        namespace=os.getenv("TARGET_NAMESPACE", "app-cluster"),
+        namespace=os.getenv("TARGET_NAMESPACE", "apps"),
         watch=False,
     ).items
     bindings = rbac.list_cluster_role_binding(watch=False).items

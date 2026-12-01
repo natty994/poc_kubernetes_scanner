@@ -1,52 +1,46 @@
 # poc_kubernetes_scanner
 
-A foundation for running a read-only Kubernetes misconfiguration scanner as an CronJob.
+A proof-of-concept Kubernetes scanner that identifies deployments violating security and compliance policies within a specified namespace.
 
-## Setup
+- EnvironmentSecretScanner - Detects potentially sensitive environment variables (passwords, secrets, tokens, API keys)
+- ResourceOwnershipScanner - Ensures required ownership labels (like "team") are present
+- PrivilegedEscalationScanner - Checks that containers don't allow privilege escalation
+
+## Run Locally
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```powershell
+python -m pip install uv pre-commit
+python -m uv run pre-commit install
+python -m uv sync --reinstall
 python -m uv run python src/app.py
 ```
 
-## Local checks
+## Minikube
 
 ```powershell
-uv run ruff format .
-uv run ruff check .
+minikube image build -t kubernetes-scanner:latest .
 ```
-
-## Add a scanner
-
-Implement a class with `name` and `scan(state)`, then register it in `SCANNERS`.
 
 ## Docker
 
 ```powershell
 docker build -t kubernetes-scanner:latest .
-minikube image build -t kubernetes-scanner:latest .
-# docker run --rm kubernetes-scanner:latest
+docker run --rm kubernetes-scanner:latest
 ```
 
-## Deploy the misconfigured app
+## Deploy Cluster
 
-Apply the manifest, which creates the `app-cluster` namespace and `misconfigured-app` Deployment:
+Apply the manifest, which creates the `apps` namespace and `misconfigured-app` Deployment:
 
 ```powershell
 kubectl apply -f k8s\misconfigured-app.yaml
-
-# Delete
-kubectl delete -f k8s\misconfigured-app.yaml
 ```
 
-## Deploy the scanner
-
-Apply the manifest, which creates the `compliance-cluster` namespace and `kubernetes-scanner` Deployment:
+Apply the manifest, which creates the `compliance` namespace and `kubernetes-scanner` Deployment:
 
 ```powershell
 kubectl apply -f k8s\kubernetes-scanner.yaml
-kubectl create job --from=cronjob/kubernetes-scanner-cronjob -n compliance-cluster kubernetes-scanner-manual
-# Delete
-kubectl delete -f k8s\kubernetes-scanner.yaml
+kubectl create job --from=cronjob/kubernetes-scanner-cronjob -n compliance kubernetes-scanner-manual
 ```

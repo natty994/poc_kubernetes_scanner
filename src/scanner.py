@@ -12,9 +12,9 @@ class Scanner(Protocol):
 
 
 # Indentify potentially sensitive environment variables that may contain secrets
-class SecretScanner(Scanner):
+class EnvironmentSecretScanner(Scanner):
     def __init__(self):
-        self.name = "SecretScanner"
+        self.name = "EnvironmentSecretScanner"
         self.findings = []
         self.SENSITIVE_GLOBS = ["*PASSWORD*", "*SECRET*", "*TOKEN*", "*API*KEY*", "*PRIVATE*KEY*"]
 
