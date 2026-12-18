@@ -1,3 +1,4 @@
+# Consider a multi stage build to seperate runtime
 FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -5,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY . .
-RUN pip install uv && uv pip install --system -e .
+RUN pip install uv && uv pip install --system .
 
 RUN useradd --create-home --uid 10001 scanner
 USER 10001
