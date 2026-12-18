@@ -1,4 +1,5 @@
 # Consider a multi stage build to seperate runtime
+# Pin and switch build to a golden approved image
 FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
