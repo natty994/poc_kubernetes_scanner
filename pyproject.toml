@@ -28,3 +28,8 @@ quote-style = "double"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+# E - PEP8 style errors
+# F - Logical errors
+# I - Import sorting
+# UP - Upgrade older syntax
+# B - Bug and Design issues
