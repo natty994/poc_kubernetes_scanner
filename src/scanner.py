@@ -76,6 +76,7 @@ class PrivilegedEscalationScanner(Scanner):
     def scan(self, state: ClusterState) -> list[dict]:
         for deployment in state.deployments:
             for container in deployment.spec.template.spec.containers:
+                # Check to verify that root cannot be assumed from within the container
                 if container.security_context.allow_privilege_escalation is not False:
                     self.findings.append(
                         {
@@ -84,6 +85,17 @@ class PrivilegedEscalationScanner(Scanner):
                             "namespace": deployment.metadata.namespace,
                             "container": container.name,
                             "issue": "Container allows privilege escalation",
+                        }
+                    )
+                # Adding check to verify container is not running as root
+                if container.security_context.privileged is not False:
+                    self.findings.append(
+                        {
+                            "scanner": self.name,
+                            "deployment": deployment.metadata.name,
+                            "namespace": deployment.metadata.namespace,
+                            "container": container.name,
+                            "issue": "Container is running as root",
                         }
                     )
         return self.findings
